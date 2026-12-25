@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2710%27 fill=%27%23101112%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2718%27 fill=%27none%27 stroke=%27%23c79a4f%27 stroke-width=%273%27/%3E%3Cpath d=%27M32 18v16l10 6%27 fill=%27none%27 stroke=%27%23c79a4f%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Atelier — Chronograph 01 · 开源路线原型</title>
+<meta name="description" content="Licensed glTF + Three.js + gltf-exploder：一个以开源路线制作的产品级爆炸拆解页原型。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#08090a; --ink-2:#111214; --ink-3:#17181a;
+    --paper:#f0ebe0; --paper-dim:#c7c0b2; --muted:#918b7e; --faint:#625e55;
+    --gold:#d2ae6c; --gold-soft:rgba(210,174,108,.42); --gold-dim:#8c6f3c;
+    --line:rgba(240,235,224,.14); --line-soft:rgba(240,235,224,.075);
+    --serif:"Bodoni Moda", Didot, "Bodoni MT", "Playfair Display", Georgia, serif;
+    --sans:"IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono:"IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+    --pad:clamp(16px, 3vw, 46px);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--ink); color:var(--paper); font-family:var(--sans);
+    overflow:hidden; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    font-size:14px;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(1100px 720px at 57% 44%, #2a2823 0%, #17171a 42%, #0a0b0c 78%),
+      linear-gradient(180deg, #0a0b0c 0%, #0d0e10 100%);
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.16;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .82 0 0 0 0 .78 0 0 0 0 .69 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+  }
+  ::selection{background:var(--gold); color:#0a0b0c}
+  button, input, select{font:inherit; color:inherit}
+  button{cursor:pointer}
+  a{color:var(--gold); text-decoration:none; border-bottom:1px solid var(--gold-soft)}
+  a:hover{color:#f0d59e}
+
+  #stage{position:fixed; inset:0; z-index:1}
+  #stage canvas{display:block; width:100%; height:100%; cursor:grab; outline:none}
+  #stage canvas:active{cursor:grabbing}
+
+  .frame{position:fixed; inset:12px; z-index:3; pointer-events:none; border:1px solid rgba(240,235,224,.055)}
+  .frame::before,.frame::after{content:""; position:absolute; width:18px; height:18px; border:1px solid var(--gold-soft)}
+  .frame::before{left:-1px; top:-1px; border-right:0; border-bottom:0}
+  .frame::after{right:-1px; bottom:-1px; border-left:0; border-top:0}
+
+  /* ——— masthead ——— */
+  .masthead{position:fixed; z-index:6; left:var(--pad); top:clamp(22px, 3.6vh, 40px); pointer-events:none; max-width:min(520px, 52vw)}
+  .brandline{display:flex; align-items:center; gap:11px; font-family:var(--mono); font-size:9.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted)}
+  .seal{width:30px; height:30px; display:grid; place-items:center; border:1px solid var(--gold-soft); color:var(--gold); font-family:var(--serif); font-size:17px; letter-spacing:0; line-height:1}
+  .brandline .dot{width:3px; height:3px; background:var(--gold); border-radius:50%; opacity:.8}
+  .brandline b{font-weight:400; color:var(--paper-dim)}
+  .masthead h1{
+    margin:clamp(12px, 2vh, 22px) 0 0; font-family:var(--serif); font-weight:500;
+    font-size:clamp(48px, 5.4vw, 86px); line-height:.84; letter-spacing:-.035em; white-space:nowrap;
+  }
+  .masthead h1 em{font-style:italic; font-weight:400; color:var(--paper)}
+  .masthead h1 sup{font-family:var(--mono); font-size:.2em; font-weight:400; letter-spacing:.06em; color:var(--gold); vertical-align:top; margin-left:.55em; position:relative; top:1.1em}
+  .masthead .sub{
+    margin:14px 0 0; display:flex; align-items:center; gap:12px;
+    font-family:var(--mono); font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted)
+  }
+  .masthead .sub::before{content:""; width:34px; height:1px; background:var(--gold-soft)}
+
+  .hint{
+    position:fixed; z-index:6; top:clamp(26px,4vh,44px); left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:10px; padding:8px 14px;
+    font-family:var(--mono); font-size:8.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted);
+    background:rgba(10,11,12,.35); border:1px solid rgba(240,235,224,.07); backdrop-filter:blur(8px); pointer-events:none; white-space:nowrap;
+  }
+  .hint i{width:4px; height:4px; border-radius:50%; background:var(--gold); display:inline-block; animation:pulse 2.8s infinite}
+  .hint span{opacity:.55}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+  /* ——— index ——— */
+  .index{position:fixed; z-index:7; right:var(--pad); top:clamp(96px, 14vh, 132px); width:236px}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; padding-bottom:9px; border-bottom:1px solid var(--line); font-family:var(--mono); font-size:9px; letter-spacing:.22em; text-transform:uppercase}
+  .section-head .num{color:var(--faint); letter-spacing:.12em}
+  .index ol{list-style:none; margin:0; padding:0}
+  .index li{
+    position:relative; display:grid; grid-template-columns:26px 1fr 14px; column-gap:8px; align-items:center;
+    padding:9px 2px 9px 0; border-bottom:1px solid var(--line-soft); cursor:pointer; transition:padding-left .35s cubic-bezier(.2,.7,.2,1), border-color .3s;
+  }
+  .index li::before{content:""; position:absolute; left:0; top:50%; width:0; height:1px; background:var(--gold); transition:width .35s cubic-bezier(.2,.7,.2,1)}
+  .index li:hover{padding-left:15px; border-color:var(--gold-soft)}
+  .index li:hover::before{width:9px}
+  .index li.active{padding-left:15px; border-color:var(--gold-soft)}
+  .index li.active::before{width:9px}
+  .index .no{font-family:var(--mono); font-size:8.5px; letter-spacing:.06em; color:var(--gold-dim); transition:color .3s}
+  .index li:hover .no,.index li.active .no{color:var(--gold)}
+  .index .name{display:block; font-family:var(--serif); font-size:16px; letter-spacing:.01em; color:var(--paper-dim); line-height:1.15; transition:color .3s}
+  .index .en{display:block; margin-top:3px; font-family:var(--mono); font-size:7.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint)}
+  .index li:hover .name,.index li.active .name{color:var(--paper)}
+  .index .arrow{color:var(--gold); font-family:var(--mono); font-size:11px; opacity:0; transform:translateX(-4px); transition:opacity .3s, transform .3s}
+  .index li:hover .arrow,.index li.active .arrow{opacity:1; transform:none}
+
+  /* ——— controls ——— */
+  .controls{
+    position:fixed; z-index:8; left:var(--pad); bottom:clamp(34px, 6vh, 62px);
+    width:min(332px, calc(100vw - 32px)); padding:16px 18px 15px;
+    background:linear-gradient(158deg, rgba(21,22,24,.86) 0%, rgba(10,11,12,.72) 100%);
+    border:1px solid var(--line); border-top-color:var(--gold-soft);
+    backdrop-filter:blur(18px) saturate(115%); -webkit-backdrop-filter:blur(18px) saturate(115%);
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.8);
+  }
+  .panel-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:13px}
+  .eyebrow{font-family:var(--mono); font-size:8.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted)}
+  .eyebrow b{font-weight:400; color:var(--gold)}
+  .mode-readout{font-family:var(--mono); font-size:8px; letter-spacing:.14em; color:var(--gold-dim); text-transform:uppercase}
+  .slider-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:5px}
+  .slider-head label{font-family:var(--serif); font-size:19px; line-height:1; letter-spacing:.01em}
+  .slider-head label small{display:block; margin-top:5px; font-family:var(--mono); font-size:7.5px; letter-spacing:.2em; color:var(--faint); text-transform:uppercase}
+  #explodeVal{font-family:var(--serif); font-size:37px; line-height:.82; font-variant-numeric:tabular-nums; letter-spacing:-.02em; color:var(--paper)}
+  #explodeVal small{font-family:var(--mono); font-size:11px; color:var(--gold); margin-left:2px; letter-spacing:0}
+
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:20px; margin:0; background:transparent; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:2px; background:linear-gradient(to right, var(--gold) 0 var(--fill,0%), rgba(240,235,224,.16) var(--fill,0%) 100%)}
+  input[type=range]::-moz-range-track{height:2px; background:rgba(240,235,224,.16)}
+  input[type=range]::-moz-range-progress{height:2px; background:var(--gold)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:12px; height:12px; margin-top:-5px; border-radius:50%;
+    background:var(--ink); border:1px solid var(--gold); box-shadow:0 0 0 3px rgba(210,174,108,.12), 0 0 22px rgba(210,174,108,.35);
+    transition:transform .2s, box-shadow .2s;
+  }
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.25); box-shadow:0 0 0 4px rgba(210,174,108,.16), 0 0 26px rgba(210,174,108,.5)}
+  input[type=range]::-moz-range-thumb{width:11px; height:11px; border-radius:50%; background:var(--ink); border:1px solid var(--gold)}
+  input[type=range]:focus-visible{outline:1px dashed var(--gold-soft); outline-offset:4px}
+  .ticks{display:flex; justify-content:space-between; margin-top:1px; font-family:var(--mono); font-size:7px; letter-spacing:.08em; color:var(--faint)}
+  .presets{display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:12px 0 14px; border:1px solid var(--line)}
+  .presets button{
+    padding:8px 4px; background:transparent; border:0; border-right:1px solid var(--line);
+    font-size:11px; letter-spacing:.08em; color:var(--paper-dim); transition:background .25s, color .25s;
+  }
+  .presets button:last-child{border-right:0}
+  .presets button:hover{background:rgba(210,174,108,.1); color:var(--paper)}
+  .presets button.active{background:rgba(210,174,108,.14); color:var(--gold)}
+  .field-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:16px; margin-bottom:14px}
+  .field{display:flex; flex-direction:column; gap:6px; min-width:0}
+  .field > span{display:flex; align-items:baseline; justify-content:space-between; font-family:var(--serif); font-size:14px; color:var(--paper-dim)}
+  .field > span small{font-family:var(--mono); font-size:7px; letter-spacing:.18em; color:var(--faint)}
+  select{
+    -webkit-appearance:none; appearance:none; width:100%; padding:6px 16px 6px 0; background:transparent;
+    border:0; border-bottom:1px solid var(--line); border-radius:0; font-family:var(--mono); font-size:9px;
+    letter-spacing:.08em; color:var(--gold); text-transform:uppercase; cursor:pointer; outline:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 4 4-4' fill='none' stroke='%23d2ae6c' stroke-width='1'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 2px center;
+  }
+  select:focus-visible{border-bottom-color:var(--gold)}
+  select option{background:#131416; color:var(--paper)}
+  .field .inline{display:flex; align-items:center; gap:9px}
+  .field .inline output{min-width:36px; text-align:right; font-family:var(--mono); font-size:9px; color:var(--gold)}
+  .btn-row{display:grid; grid-template-columns:1.18fr .82fr; gap:8px}
+  .btn{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px;
+    background:rgba(240,235,224,.035); border:1px solid var(--line); color:var(--paper-dim);
+    font-size:11px; letter-spacing:.08em; transition:background .25s, border-color .25s, color .25s, transform .15s;
+  }
+  .btn span{font-family:var(--mono); font-size:10px; color:var(--gold)}
+  .btn:hover{border-color:var(--gold-soft); color:var(--paper); background:rgba(210,174,108,.08)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--gold); border-color:var(--gold); color:#15110a}
+  .btn.primary span{color:#15110a}
+  .btn.primary:hover{background:#e2c082; border-color:#e2c082; color:#0c0905}
+  .btn.primary.playing{background:#f0d49a}
+  .view-row{display:flex; align-items:center; gap:4px; margin-top:12px; padding-top:11px; border-top:1px solid var(--line-soft)}
+  .view-row .eyebrow{margin-right:auto}
+  .view-row button{
+    padding:3px 7px; background:transparent; border:1px solid transparent; color:var(--muted);
+    font-family:var(--mono); font-size:7.5px; letter-spacing:.08em; transition:color .25s,border-color .25s
+  }
+  .view-row button:hover{color:var(--gold); border-color:var(--gold-soft)}
+  .view-row button.on{color:var(--gold); border-color:var(--gold-soft)}
+  .variant-row{display:none; align-items:center; gap:7px; margin-top:11px; padding-top:11px; border-top:1px solid var(--line-soft)}
+  .variant-row.show{display:flex}
+  .variant-row .eyebrow{margin-right:auto}
+  .swatch{width:17px; height:17px; padding:0; border-radius:50%; border:1px solid rgba(240,235,224,.25); background:var(--c,#333); position:relative; transition:transform .2s, border-color .2s}
+  .swatch:hover{transform:scale(1.15)}
+  .swatch.on{border-color:var(--paper); box-shadow:0 0 0 2px rgba(240,235,224,.14)}
+
+  /* ——— info card ——— */
+  .info{
+    position:fixed; z-index:8; right:var(--pad); bottom:clamp(82px, 11vh, 104px); width:308px;
+    padding:15px 17px 14px; background:linear-gradient(160deg, rgba(20,21,23,.9), rgba(9,10,11,.8));
+    border:1px solid var(--line); border-top-color:var(--gold-soft);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    box-shadow:0 24px 60px -26px rgba(0,0,0,.9);
+    opacity:0; transform:translateY(10px); pointer-events:none; visibility:hidden;
+    transition:opacity .4s cubic-bezier(.2,.7,.2,1), transform .4s cubic-bezier(.2,.7,.2,1), visibility .4s;
+  }
+  .info.is-active{opacity:1; transform:none; pointer-events:auto; visibility:visible}
+  .info-kicker{display:flex; align-items:center; gap:9px; font-family:var(--mono); font-size:8px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold-dim)}
+  .info-kicker .rule{flex:1; height:1px; background:var(--line)}
+  .info-close{background:none; border:0; padding:0; color:var(--muted); font-family:var(--mono); font-size:12px; line-height:1}
+  .info-close:hover{color:var(--paper)}
+  .info h2{margin:10px 0 0; font-family:var(--serif); font-weight:500; font-size:30px; line-height:1; letter-spacing:-.01em}
+  .info-en{margin:7px 0 0; font-family:var(--mono); font-size:8px; letter-spacing:.18em; text-transform:uppercase; color:var(--faint)}
+  .info-desc{margin:11px 0 0; font-size:12px; line-height:1.7; color:var(--paper-dim); font-weight:300}
+  .info-meta{display:grid; grid-template-columns:repeat(3,1fr); margin-top:13px; border-top:1px solid var(--line-soft); padding-top:10px; gap:8px}
+  .info-meta div{display:flex; flex-direction:column; gap:3px}
+  .info-meta span{font-family:var(--mono); font-size:7px; letter-spacing:.16em; color:var(--faint); text-transform:uppercase}
+  .info-meta b{font-family:var(--mono); font-size:11px; font-weight:400; color:var(--gold); letter-spacing:.04em}
+  .info-actions{display:flex; gap:7px; margin-top:12px}
+  .info-actions button{
+    flex:1; padding:7px 8px; background:transparent; border:1px solid var(--line); color:var(--paper-dim);
+    font-family:var(--mono); font-size:8px; letter-spacing:.12em; text-transform:uppercase; transition:border-color .25s,color .25s,background .25s;
+  }
+  .info-actions button:hover{border-color:var(--gold-soft); color:var(--gold); background:rgba(210,174,108,.06)}
+  .info-actions button[hidden]{display:none}
+
+  /* ——— colophon ——— */
+  .colophon{
+    position:fixed; z-index:6; left:50%; bottom:20px; transform:translateX(-50%);
+    display:flex; gap:18px; align-items:center; white-space:nowrap; pointer-events:none;
+    font-family:var(--mono); font-size:7px; letter-spacing:.13em; text-transform:uppercase; color:var(--faint);
+  }
+  .colophon span{max-width:390px; overflow:hidden; text-overflow:ellipsis}
+  .colophon span + span::before{content:"·"; margin-right:18px; color:var(--gold-dim)}
+  .colophon a{pointer-events:auto; color:var(--muted); border-color:rgba(240,235,224,.14)}
+
+  /* ——— loader ——— */
+  #loader{
+    position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:#070809;
+    transition:opacity .9s ease .15s, visibility .9s ease .15s;
+  }
+  #loader.done{opacity:0; visibility:hidden}
+  .loader-inner{width:min(300px, 72vw); text-align:center}
+  .loader-mark{font-family:var(--serif); font-size:44px; line-height:1; letter-spacing:-.02em}
+  .loader-mark em{font-style:italic; color:var(--gold)}
+  .loader-status{margin-top:18px; display:flex; justify-content:space-between; font-family:var(--mono); font-size:8px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted)}
+  .loader-cycle{margin-top:10px; height:1px; background:rgba(240,235,224,.15); position:relative; overflow:hidden}
+  .loader-cycle::after{content:""; position:absolute; inset:0; width:40%; background:var(--gold); animation:loadslide 1.4s cubic-bezier(.5,0,.3,1) infinite}
+  @keyframes loadslide{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
+  .loader-note{margin-top:24px; font-family:var(--mono); font-size:7px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase; line-height:2}
+
+  @media (max-width: 1180px){
+    .colophon{display:none}
+    .hint{display:none}
+    .index{width:214px}
+  }
+  @media (max-width: 900px){
+    :root{--pad:18px}
+    .frame{inset:8px}
+    .masthead{top:16px; max-width:70vw}
+    .brandline{font-size:8px; gap:8px}
+    .seal{width:26px; height:26px; font-size:15px}
+    .masthead h1{font-size:clamp(40px, 12vw, 58px); margin-top:12px}
+    .masthead .sub{margin-top:10px; font-size:7.5px; letter-spacing:.14em; gap:8px}
+    .masthead .sub::before{width:18px}
+    .index{display:none}
+    .controls{
+      left:10px; right:10px; bottom:10px; width:auto; padding:13px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    .panel-top{margin-bottom:10px}
+    .slider-head label{font-size:17px}
+    #explodeVal{font-size:32px}
+    .presets{margin:9px 0 11px}
+    .presets button{padding:7px 4px; font-size:10.5px}
+    .field-grid{gap:12px; margin-bottom:11px}
+    .btn{padding:9px 10px; font-size:10.5px}
+    .view-row{display:none}
+    .variant-row{margin-top:10px; padding-top:10px}
+    .info{
+      left:10px; right:10px; bottom:calc(305px + env(safe-area-inset-bottom, 0px)); width:auto; padding:13px 14px 12px;
+    }
+    body.has-info .controls{display:none}
+    body.has-info .info{bottom:calc(14px + env(safe-area-inset-bottom, 0px)) !important}
+    .info h2{font-size:24px; margin-top:8px}
+    .info-desc{font-size:11.5px; line-height:1.6; margin-top:8px}
+    .info-meta{margin-top:10px; padding-top:8px}
+    .info-actions{margin-top:9px}
+    .colophon{display:none}
+    .hint{display:none}
+  }
+  @media (max-width: 900px) and (max-height: 700px){
+    .masthead h1{font-size:38px}
+    .masthead .sub{display:none}
+    .field-grid{display:none}
+    .variant-row{display:none !important}
+    .info{bottom:calc(232px + env(safe-area-inset-bottom, 0px))}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+  }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/","three/examples/jsm/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<div id="stage" aria-label="Chronograph 01 交互式三维模型"></div>
+<div class="frame" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="brandline">
+    <span class="seal" aria-hidden="true">OA</span>
+    <span>Open Atelier</span>
+    <i class="dot" aria-hidden="true"></i>
+    <span><b>Prototype</b> 01</span>
+  </div>
+  <h1>Chrono<em>graph</em><sup>01</sup></h1>
+  <p class="sub">机械计时腕表 · 实时拆解 · 开源路线验证</p>
+</header>
+
+<div class="hint" aria-hidden="true"><i></i>Drag to orbit <span>/</span> Click a component <span>/</span> Double-click to isolate</div>
+
+<aside class="index" aria-label="零件索引">
+  <div class="section-head"><span>Index / 零件索引</span><span class="num">08</span></div>
+  <ol id="partList"></ol>
+</aside>
+
+<section class="controls" aria-label="拆解控制">
+  <div class="panel-top">
+    <span class="eyebrow"><b>01</b> / Deconstruct</span>
+    <span class="mode-readout" id="modeReadout">SIZE-WEIGHTED</span>
+  </div>
+  <div class="slider-head">
+    <label for="explode">爆炸进度<small>Explosion</small></label>
+    <output id="explodeVal" for="explode">00<small>%</small></output>
+  </div>
+  <input id="explode" type="range" min="0" max="100" step="0.5" value="0" aria-label="爆炸进度">
+  <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+
+  <div class="presets" role="group" aria-label="爆炸预设">
+    <button type="button" data-progress="0">装配</button>
+    <button type="button" data-progress="50">半拆</button>
+    <button type="button" data-progress="100">全拆</button>
+  </div>
+
+  <div class="field-grid">
+    <label class="field">
+      <span>算法 <small>Mode</small></span>
+      <select id="mode" aria-label="爆炸算法">
+        <option value="size_weighted">Size weighted</option>
+        <option value="axial">Axial</option>
+        <option value="radial">Radial</option>
+        <option value="normalized_radial">Normalized radial</option>
+        <option value="hierarchical">Hierarchical</option>
+        <option value="force_field">Force field</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>倍率 <small>Multiplier</small></span>
+      <span class="inline">
+        <input id="mult" type="range" min="0.5" max="3" step="0.1" value="2" aria-label="爆炸倍率">
+        <output id="multVal" for="mult">2.0×</output>
+      </span>
+    </label>
+  </div>
+
+  <div class="btn-row">
+    <button type="button" class="btn primary" id="demo"><span id="demoLabel">拆解演示</span> <span aria-hidden="true">▶</span></button>
+    <button type="button" class="btn" id="reset">复位视角 <span aria-hidden="true">↺</span></button>
+  </div>
+
+  <div class="view-row" role="group" aria-label="视角预设">
+    <span class="eyebrow">View</span>
+    <button type="button" data-view="hero">三分之四</button>
+    <button type="button" data-view="front">正视</button>
+    <button type="button" data-view="side">侧面</button>
+    <button type="button" data-view="back">背面</button>
+    <button type="button" data-view="spin" id="spinBtn" aria-pressed="false">自转</button>
+  </div>
+
+  <div class="variant-row" id="variantRow">
+    <span class="eyebrow">配色 / Finish</span>
+    <div id="variantSwatches" style="display:flex; gap:7px"></div>
+  </div>
+</section>
+
+<aside class="info" id="info" aria-live="polite">
+  <div class="info-kicker">
+    <span id="infoNo">00 / 08</span>
+    <span class="rule"></span>
+    <span id="infoTag">Component</span>
+    <button type="button" class="info-close" id="infoClose" aria-label="清除选择">×</button>
+  </div>
+  <h2 id="infoName">Chronograph 01</h2>
+  <p class="info-en" id="infoEn">CHRONOGRAPH WATCH</p>
+  <p class="info-desc" id="infoDesc"></p>
+  <div class="info-meta">
+    <div><span>Meshes</span><b id="metaMeshes">—</b></div>
+    <div><span>Triangles</span><b id="metaTris">—</b></div>
+    <div><span>Explode</span><b id="metaDepth">—</b></div>
+  </div>
+  <div class="info-actions">
+    <button type="button" id="focusBtn">聚焦此件</button>
+    <button type="button" id="showAllBtn" hidden>显示全部</button>
+  </div>
+</aside>
+
+<footer class="colophon">
+  <span>3D — Chronograph Watch © 2025 DGG / Eric Chadwick · CC BY 4.0 · adapted from graphiccompressor</span>
+  <span>Engine — Three.js r170 + gltf-exploder (MIT) · <a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a></span>
+</footer>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-inner">
+    <div class="loader-mark">Chrono<em>graph</em></div>
+    <div class="loader-status"><span id="loaderLabel">Loading movement</span><span id="loaderPct">00%</span></div>
+    <div class="loader-cycle"></div>
+    <div class="loader-note">Licensed glTF sample · CC BY 4.0<br>Three.js · gltf-exploder · procedural studio</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFExploder } from './vendor/gltf-exploder.esm.js';
+
+/* ──────────────────────────────────────────────────────────────
+   1. Component catalogue
+   ────────────────────────────────────────────────────────────── */
+const PARTS = [
+  { id:'glass', no:'01', zh:'蓝宝石镜面', en:'GLASS FACE', nodes:['Glass Face'], tag:'Optical · 外观件',
+    desc:'覆盖表盘的独立透明件，嵌在表圈内缘。镜面是爆炸层级中的最外层，拆开后才能看到表盘与指针的完整结构。' },
+  { id:'dial', no:'02', zh:'表盘', en:'WATCH FACE', nodes:['Watch Face'], tag:'Dial · 外观件',
+    desc:'承载时标、刻度与印字的圆形盘面，纹理密度高。单独隔离时可以看到完整的城市圈、功能标记与日期窗。' },
+  { id:'bezel', no:'03', zh:'表圈', en:'BEZEL FRAME', nodes:['Bezel Frame'], tag:'Case · 外观件',
+    desc:'包覆镜面与表壳前缘的环形结构，形成防撞轮廓；在爆炸视图中沿表壳法线向外分离。' },
+  { id:'hands', no:'04', zh:'指针组', en:'HANDS', nodes:['Hands','Hand Hours','Hand Minutes','Hand Seconds','Hand Setting'], tag:'Indication · 指示系统',
+    desc:'时针、分针、秒针与小表盘指针共用一个装配节点。拆解时会作为一个功能组整体移出，保留相对位置关系。' },
+  { id:'band', no:'05', zh:'表带', en:'STRAP', nodes:['Band Carbon Fiber','Band Plastic'], tag:'Strap · 外观件',
+    desc:'碳纤维外层与塑胶内衬组成的双件式表带。爆炸算法会把两种材质层沿装配方向拉开，便于观察夹层结构。' },
+  { id:'clasp', no:'06', zh:'折叠表扣', en:'CLASP', nodes:['Clasp DGG'], tag:'Closure · 外观件',
+    desc:'位于表带末端的折叠表扣，是模型轴向最远端的零件之一；在轴向模式中会最先显露出独立轮廓。' },
+  { id:'back', no:'07', zh:'底盖', en:'BACKPLATE', nodes:['Backplate Khronos'], tag:'Case · 外观件',
+    desc:'封闭表壳背面的底盖，带有品牌与型号标记。与镜面相对，处在爆炸轴的另一端。' },
+  { id:'pushers', no:'08', zh:'按钮组', en:'PUSHERS', nodes:['Button Metal','Button Plastic'], tag:'Control · 操作件',
+    desc:'表壳两侧的金属按钮与塑胶嵌件，用于计时操作。两种材质被拆为独立网格，适合演示同组异材的拆解。' }
+];
+const PART_BY_ID = new Map(PARTS.map(p => [p.id, p]));
+const norm = s => String(s || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+const NODE_TO_PART = new Map();
+PARTS.forEach(p => p.nodes.forEach(n => NODE_TO_PART.set(norm(n), p.id)));
+
+const VIEWS = {
+  hero: new THREE.Vector3(0.52, 0.32, 1),
+  front: new THREE.Vector3(0.0, 0.04, 1),
+  side: new THREE.Vector3(1, 0.06, 0.12),
+  back: new THREE.Vector3(-0.28, 0.22, -1)
+};
+
+const state = {
+  progress: 0, mode: 'size_weighted', multiplier: 2,
+  selectedId: null, isolatedId: null, variant: 0,
+  ready: false, demo: null, spin: false, currentDir: VIEWS.hero.clone(), fitDist: 0
+};
+
+/* ──────────────────────────────────────────────────────────────
+   2. Renderer, stage, camera
+   ────────────────────────────────────────────────────────────── */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 140);
+camera.position.set(9, 7, 14);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.rotateSpeed = 0.72;
+controls.zoomSpeed = 0.8;
+controls.panSpeed = 0.7;
+controls.minDistance = 2.5;
+controls.maxDistance = 70;
+controls.autoRotateSpeed = 0.55;
+controls.screenSpacePanning = true;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+scene.environmentIntensity = 0.9;
+pmrem.dispose();
+
+const keyLight = new THREE.DirectionalLight(0xfff1dd, 3.4);
+keyLight.position.set(6.5, 9, 10);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.left = -8; keyLight.shadow.camera.right = 8;
+keyLight.shadow.camera.top = 8; keyLight.shadow.camera.bottom = -8;
+keyLight.shadow.camera.near = 0.5; keyLight.shadow.camera.far = 40;
+keyLight.shadow.bias = -0.0002;
+keyLight.shadow.normalBias = 0.03;
+keyLight.shadow.radius = 4;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xffb15f, 2.6);
+rimLight.position.set(-8, 4.5, -8);
+scene.add(rimLight);
+
+const fillLight = new THREE.DirectionalLight(0x9fbcff, 0.85);
+fillLight.position.set(-7, 2.5, 7);
+scene.add(fillLight);
+
+scene.add(new THREE.HemisphereLight(0xd6dcff, 0x1a1410, 0.35));
+
+/* ──────────────────────────────────────────────────────────────
+   3. Model + exploder
+   ────────────────────────────────────────────────────────────── */
+const loaderEl = document.getElementById('loader');
+const loaderPct = document.getElementById('loaderPct');
+const loaderLabel = document.getElementById('loaderLabel');
+const explodeInput = document.getElementById('explode');
+const explodeVal = document.getElementById('explodeVal');
+const modeInput = document.getElementById('mode');
+const modeReadout = document.getElementById('modeReadout');
+const multInput = document.getElementById('mult');
+const multVal = document.getElementById('multVal');
+const demoBtn = document.getElementById('demo');
+const demoLabel = document.getElementById('demoLabel');
+const resetBtn = document.getElementById('reset');
+const infoEl = document.getElementById('info');
+const infoNo = document.getElementById('infoNo');
+const infoTag = document.getElementById('infoTag');
+const infoName = document.getElementById('infoName');
+const infoEn = document.getElementById('infoEn');
+const infoDesc = document.getElementById('infoDesc');
+const metaMeshes = document.getElementById('metaMeshes');
+const metaTris = document.getElementById('metaTris');
+const metaDepth = document.getElementById('metaDepth');
+const showAllBtn = document.getElementById('showAllBtn');
+const focusBtn = document.getElementById('focusBtn');
+const partListEl = document.getElementById('partList');
+const variantRow = document.getElementById('variantRow');
+const variantSwatches = document.getElementById('variantSwatches');
+const spinBtn = document.getElementById('spinBtn');
+
+let model = null, exploder = null, baseBox = null, baseCenter = null;
+let gltfRef = null;
+let meshes = [];
+const meshesByPart = new Map();
+const allMaterials = new Set();
+const partStats = new Map();
+let selectedMeshes = new Map(); // mesh -> original material(s)
+let raycaster = null;
+const pointer = new THREE.Vector2();
+let downPos = null;
+
+/* Build the index list from the catalogue */
+PARTS.forEach(p => {
+  const li = document.createElement('li');
+  li.dataset.part = p.id;
+  li.innerHTML = `<span class="no">${p.no}</span><span><span class="name">${p.zh}</span><span class="en">${p.en}</span></span><span class="arrow">↗</span>`;
+  li.addEventListener('click', () => {
+    if (!state.ready) return;
+    selectPart(p.id, { focus: true });
+  });
+  partListEl.appendChild(li);
+});
+
+function setRangeFill(input) {
+  const min = Number(input.min || 0), max = Number(input.max || 100), v = Number(input.value);
+  input.style.setProperty('--fill', ((v - min) / (max - min) * 100).toFixed(2) + '%');
+}
+
+function setProgress(v, fromDemo = false) {
+  if (!fromDemo && state.demo) cancelDemo();
+  v = THREE.MathUtils.clamp(v, 0, 1);
+  state.progress = v;
+  if (exploder) exploder.setProgress(v);
+  if (state.ready && model) {
+    const box = new THREE.Box3();
+    if (state.isolatedId) {
+      for (const m of meshesByPart.get(state.isolatedId) || []) { m.updateWorldMatrix(true, false); box.expandByObject(m); }
+    } else {
+      box.setFromObject(model);
+    }
+    if (!box.isEmpty()) fitBox(box, currentViewDir(), fitPadding() + 0.05 * v, false);
+  }
+  const pct = Math.round(v * 100);
+  explodeInput.value = (v * 100).toFixed(1);
+  setRangeFill(explodeInput);
+  explodeVal.innerHTML = `${String(pct).padStart(2, '0')}<small>%</small>`;
+  document.querySelectorAll('.presets button').forEach(b => b.classList.toggle('active', Number(b.dataset.progress) === pct));
+  updateMetaDepth();
+}
+
+function updateMetaDepth() {
+  if (!metaDepth) return;
+  metaDepth.textContent = `${Math.round(state.progress * 100)}%`;
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  if (exploder) exploder.setMode(mode);
+  modeInput.value = mode;
+  modeReadout.textContent = mode.replace(/_/g, '-').toUpperCase();
+}
+
+function setMultiplier(v) {
+  state.multiplier = v;
+  if (exploder) exploder.setMultiplier(v);
+  multInput.value = v;
+  multVal.textContent = v.toFixed(1) + '×';
+  setRangeFill(multInput);
+}
+
+function setVariant(index) {
+  if (!gltfRef) return;
+  clearSelection({ keepInfo: true });
+  const variantMeshes = [];
+  model.traverse(o => { if (o.isMesh && o.userData.variantMaterials) variantMeshes.push(o); });
+  for (const m of variantMeshes) {
+    const entry = m.userData.variantMaterials.get(index);
+    const mat = entry && entry.material ? entry.material : entry;
+    if (mat && (mat.isMaterial || Array.isArray(mat))) m.material = mat;
+  }
+  state.variant = index;
+  variantSwatches.querySelectorAll('.swatch').forEach((b, i) => b.classList.toggle('on', i === index));
+}
+
+/* ────────── selection / highlighting / isolation ────────── */
+function clearHighlight() {
+  for (const [mesh, original] of selectedMeshes) {
+    mesh.material = original;
+  }
+  selectedMeshes.clear();
+}
+
+function makeHighlightMaterial(original) {
+  const convert = (mat) => {
+    if (!mat || !mat.isMaterial) return mat;
+    const clone = mat.clone();
+    if (clone.emissive) {
+      clone.emissive = new THREE.Color(0xc79a4f);
+      clone.emissiveIntensity = Math.max(clone.emissiveIntensity || 0, 0.42);
+    } else if (clone.color) {
+      clone.color = clone.color.clone().lerp(new THREE.Color(0xd8b56a), 0.35);
+    }
+    return clone;
+  };
+  return Array.isArray(original) ? original.map(convert) : convert(original);
+}
+
+function highlightPart(id) {
+  clearHighlight();
+  for (const mesh of meshesByPart.get(id) || []) {
+    if (!mesh.visible) continue;
+    selectedMeshes.set(mesh, mesh.material);
+    mesh.material = makeHighlightMaterial(mesh.material);
+  }
+}
+
+function isolatePart(id) {
+  state.isolatedId = id || null;
+  for (const m of meshes) {
+    m.visible = !id || m.userData.partId === id;
+  }
+  showAllBtn.hidden = !id;
+}
+
+function showAllMeshes() {
+  state.isolatedId = null;
+  for (const m of meshes) m.visible = true;
+  showAllBtn.hidden = true;
+}
+
+function updateIndexActive() {
+  document.querySelectorAll('#partList li').forEach(li => {
+    li.classList.toggle('active', li.dataset.part === state.selectedId);
+  });
+}
+
+function updateInfo(part) {
+  if (!part) {
+    infoEl.classList.remove('is-active');
+    document.body.classList.remove('has-info');
+    return;
+  }
+  infoNo.textContent = `${part.no} / 08`;
+  infoTag.textContent = part.tag.split('·')[0].trim().toUpperCase();
+  infoName.textContent = part.zh;
+  infoEn.textContent = part.en + ' · ' + part.nodes[0].replace(/\s+/g, '_');
+  infoDesc.textContent = part.desc;
+  const st = partStats.get(part.id) || { meshes: 0, tris: 0 };
+  metaMeshes.textContent = String(st.meshes).padStart(2, '0');
+  metaTris.textContent = st.tris.toLocaleString('en-US');
+  updateMetaDepth();
+  infoEl.classList.add('is-active');
+  document.body.classList.add('has-info');
+}
+
+function selectPart(id, { focus = false, isolate = false } = {}) {
+  const part = PART_BY_ID.get(id);
+  if (!part) return;
+  if (state.demo) cancelDemo();
+  state.selectedId = id;
+  if (isolate) isolatePart(id);
+  else if (state.isolatedId && state.isolatedId !== id) isolatePart(id);
+  highlightPart(id);
+  updateInfo(part);
+  updateIndexActive();
+  if (focus) {
+    const targetBox = new THREE.Box3();
+    for (const m of meshesByPart.get(id) || []) {
+      m.updateWorldMatrix(true, false);
+      targetBox.expandByObject(m);
+    }
+    if (!targetBox.isEmpty()) {
+      fitBox(targetBox, currentViewDir(), window.innerWidth <= 900 ? 1.42 : 1.5, true);
+    }
+  }
+}
+
+function clearSelection({ keepInfo = false } = {}) {
+  clearHighlight();
+  state.selectedId = null;
+  updateIndexActive();
+  if (!keepInfo) {
+    infoEl.classList.remove('is-active');
+    document.body.classList.remove('has-info');
+  }
+}
+
+function exitIsolation({ refit = true } = {}) {
+  showAllMeshes();
+  clearSelection();
+  if (refit && baseBox) fitBox(baseBox, currentViewDir(), fitPadding(), false);
+}
+
+/* ────────── camera fitting ────────── */
+function fitPadding() {
+  if (window.innerWidth <= 900) return 1.34;
+  return 1.2;
+}
+
+function currentViewDir() {
+  const d = camera.position.clone().sub(controls.target);
+  if (d.lengthSq() < 1e-6) return VIEWS.hero.clone();
+  return d.normalize();
+}
+
+/**
+ * Frame an axis-aligned box from a direction with exact perspective fit.
+ * Keeps the complete box inside the frustum at the chosen padding.
+ */
+function fitBox(box, direction, padding = 1.2, rememberDir = false) {
+  if (!box || box.isEmpty()) return;
+  const dir = direction.clone().normalize();
+  if (rememberDir) state.currentDir.copy(dir);
+  const center = box.getCenter(new THREE.Vector3());
+  const worldUp = Math.abs(dir.y) > 0.94 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(worldUp, dir).normalize();
+  const up = new THREE.Vector3().crossVectors(dir, right).normalize();
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const tanH = tanV * camera.aspect;
+  let dist = 0;
+  const corner = new THREE.Vector3();
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(center);
+    const x = Math.abs(corner.dot(right)), y = Math.abs(corner.dot(up)), z = corner.dot(dir);
+    dist = Math.max(dist, z + x / tanH, z + y / tanV);
+  }
+  dist = Math.max(dist * padding, 2.2);
+  state.fitDist = dist;
+  controls.target.copy(center);
+  camera.position.copy(center).addScaledVector(dir, dist);
+  camera.near = Math.max(0.05, dist / 100);
+  camera.far = Math.max(50, dist * 30);
+  camera.updateProjectionMatrix();
+  camera.lookAt(center);
+  controls.update();
+}
+
+function setView(name) {
+  const dir = VIEWS[name] || VIEWS.hero;
+  const box = state.isolatedId
+    ? (() => { const b = new THREE.Box3(); for (const m of meshesByPart.get(state.isolatedId) || []) { m.updateWorldMatrix(true, false); b.expandByObject(m); } return b; })()
+    : baseBox;
+  state.currentDir.copy(dir).normalize();
+  fitBox(box, dir, fitPadding(), true);
+}
+
+/* ────────── picking ────────── */
+function partIdOfObject(obj) {
+  let o = obj;
+  while (o) {
+    const n = norm(o.name);
+    if (NODE_TO_PART.has(n)) return NODE_TO_PART.get(n);
+    o = o.parent;
+  }
+  return null;
+}
+
+function isVisibleChain(obj) {
+  let o = obj;
+  while (o) { if (!o.visible) return false; o = o.parent; }
+  return true;
+}
+
+function pickAt(clientX, clientY) {
+  if (!raycaster || !model) return null;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const candidates = meshes.filter(m => m.visible && isVisibleChain(m));
+  const hits = raycaster.intersectObjects(candidates, false);
+  return hits.length ? hits[0].object : null;
+}
+
+/* ────────── demo animation ────────── */
+function cancelDemo() {
+  if (state.demo) {
+    cancelAnimationFrame(state.demo.raf);
+    state.demo = null;
+  }
+  demoBtn.classList.remove('playing');
+  demoLabel.textContent = '拆解演示';
+}
+
+function runDemo() {
+  if (state.demo) { cancelDemo(); setProgress(state.progress); return; }
+  if (state.isolatedId) exitIsolation({ refit: false });
+  demoBtn.classList.add('playing');
+  demoLabel.textContent = '停止演示';
+  const start = performance.now();
+  const total = 5200;
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / total);
+    let v;
+    if (t < 0.38) v = ease(t / 0.38);
+    else if (t < 0.48) v = 1;
+    else v = 1 - ease((t - 0.48) / 0.52);
+    setProgress(v, true);
+    if (t < 1) {
+      state.demo.raf = requestAnimationFrame(step);
+    } else {
+      state.demo = null;
+      demoBtn.classList.remove('playing');
+      demoLabel.textContent = '拆解演示';
+      setProgress(0, true);
+    }
+  };
+  state.demo = { raf: requestAnimationFrame(step) };
+}
+
+/* ────────── UI wiring ────────── */
+explodeInput.addEventListener('input', () => setProgress(Number(explodeInput.value) / 100));
+setRangeFill(explodeInput);
+setRangeFill(multInput);
+multVal.textContent = Number(multInput.value).toFixed(1) + '×';
+
+document.querySelectorAll('.presets button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (state.demo) cancelDemo();
+    const target = Number(btn.dataset.progress) / 100;
+    animateProgressTo(target, 700);
+  });
+});
+
+let progressAnim = null;
+function animateProgressTo(target, duration = 700) {
+  if (progressAnim) cancelAnimationFrame(progressAnim);
+  const from = state.progress, t0 = performance.now();
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / duration);
+    setProgress(from + (target - from) * ease(t), true);
+    if (t < 1) progressAnim = requestAnimationFrame(step); else progressAnim = null;
+  };
+  progressAnim = requestAnimationFrame(step);
+}
+
+modeInput.addEventListener('change', () => setMode(modeInput.value));
+multInput.addEventListener('input', () => setMultiplier(Number(multInput.value)));
+demoBtn.addEventListener('click', runDemo);
+resetBtn.addEventListener('click', () => {
+  if (state.demo) cancelDemo();
+  exitIsolation({ refit: false });
+  setMode('size_weighted');
+  setMultiplier(2);
+  setProgress(0);
+  state.currentDir.copy(VIEWS.hero);
+  fitBox(baseBox, VIEWS.hero, fitPadding(), true);
+});
+showAllBtn.addEventListener('click', () => exitIsolation());
+focusBtn.addEventListener('click', () => {
+  if (state.selectedId) selectPart(state.selectedId, { focus: true });
+});
+document.getElementById('infoClose').addEventListener('click', () => {
+  if (state.isolatedId) exitIsolation(); else clearSelection();
+});
+
+document.querySelectorAll('.view-row button[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.id === 'spinBtn') {
+      state.spin = !state.spin;
+      controls.autoRotate = state.spin;
+      btn.classList.toggle('on', state.spin);
+      btn.setAttribute('aria-pressed', String(state.spin));
+      return;
+    }
+    state.spin = false; controls.autoRotate = false; spinBtn.classList.remove('on'); spinBtn.setAttribute('aria-pressed', 'false');
+    setView(btn.dataset.view);
+  });
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (state.demo) { cancelDemo(); return; }
+    if (state.isolatedId) exitIsolation(); else clearSelection();
+    infoEl.classList.remove('is-active');
+    document.body.classList.remove('has-info');
+  } else if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(document.activeElement?.tagName || '')) {
+    e.preventDefault();
+    demoBtn.click();
+  }
+});
+
+/* ────────── pointer picking on the canvas ────────── */
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  downPos = { x: e.clientX, y: e.clientY, t: performance.now() };
+});
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (e.button !== 0 || !downPos) return;
+  const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+  const quick = performance.now() - downPos.t < 500;
+  downPos = null;
+  if (moved > 5 || !quick || !state.ready) return;
+  const obj = pickAt(e.clientX, e.clientY);
+  const id = obj ? (obj.userData.partId || partIdOfObject(obj)) : null;
+  if (id) {
+    selectPart(id, { focus: false });
+  } else {
+    clearSelection();
+    infoEl.classList.remove('is-active');
+  }
+});
+renderer.domElement.addEventListener('dblclick', (e) => {
+  if (!state.ready) return;
+  const obj = pickAt(e.clientX, e.clientY);
+  const id = obj ? (obj.userData.partId || partIdOfObject(obj)) : null;
+  if (id) {
+    selectPart(id, { isolate: true, focus: true });
+  } else {
+    exitIsolation();
+  }
+});
+
+/* ────────── resize ────────── */
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (!state.ready || !baseBox) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (state.isolatedId) {
+      const b = new THREE.Box3();
+      for (const m of meshesByPart.get(state.isolatedId) || []) { m.updateWorldMatrix(true, false); b.expandByObject(m); }
+      fitBox(b, currentViewDir(), Math.max(1.4, fitPadding()), false);
+    } else {
+      fitBox(baseBox, currentViewDir(), fitPadding(), false);
+    }
+  }, 120);
+});
+
+/* ──────────────────────────────────────────────────────────────
+   4. Load the licensed glTF model
+   ────────────────────────────────────────────────────────────── */
+const gltfLoader = new GLTFLoader();
+gltfLoader.load(
+  'assets/ChronographWatch.glb',
+  (gltf) => {
+    gltfRef = gltf;
+    model = gltf.scene;
+    scene.add(model);
+
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      o.frustumCulled = true;
+      if (o.material) {
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => allMaterials.add(m));
+      }
+    });
+
+    // Texture sharpness
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    for (const m of allMaterials) {
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) {
+        if (m[key]) { m[key].anisotropy = Math.min(8, maxAniso); }
+      }
+      if ('envMapIntensity' in m) m.envMapIntensity = 1.0;
+    }
+
+    // Map meshes → catalogue components, compute stats
+    meshes = [];
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const id = partIdOfObject(o);
+      o.userData.partId = id;
+      meshes.push(o);
+      if (!id) return;
+      if (!meshesByPart.has(id)) meshesByPart.set(id, []);
+      meshesByPart.get(id).push(o);
+      const triCount = o.geometry?.index ? o.geometry.index.count / 3 : (o.geometry?.attributes?.position?.count || 0) / 3;
+      const st = partStats.get(id) || { meshes: 0, tris: 0 };
+      st.meshes += 1; st.tris += Math.round(triCount);
+      partStats.set(id, st);
+    });
+
+    model.updateWorldMatrix(true, true);
+    baseBox = new THREE.Box3().setFromObject(model);
+    baseCenter = baseBox.getCenter(new THREE.Vector3());
+
+    // Display plinth + hairline ring
+    const floorY = baseBox.min.y - 0.07;
+    const plate = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 7.45, 0.26, 96, 1),
+      new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.38, metalness: 0.62 })
+    );
+    plate.position.set(baseCenter.x, floorY - 0.13, baseCenter.z);
+    plate.receiveShadow = true;
+    scene.add(plate);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(5.15, 5.175, 128),
+      new THREE.MeshBasicMaterial({ color: 0xd2ae6c, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(baseCenter.x, floorY + 0.002, baseCenter.z);
+    scene.add(ring);
+
+    // Keep key light + shadow frustum sized to the model
+    const radius = baseBox.getBoundingSphere(new THREE.Sphere()).radius;
+    const sc = keyLight.shadow.camera;
+    sc.left = -radius; sc.right = radius; sc.top = radius; sc.bottom = -radius;
+    sc.near = 0.5; sc.far = radius * 8 + 20; sc.updateProjectionMatrix();
+    keyLight.position.copy(baseCenter).add(new THREE.Vector3(6.5, 9, 10).multiplyScalar(Math.max(1, radius / 5)));
+
+    // The exploder only supplies the decomposition core here;
+    // our own OrbitControls, picking and UI stay in charge.
+    exploder = new GLTFExploder(model, scene, camera, renderer, {
+      createUI: false, adaptModel: false, mode: 'size_weighted', maxDistance: 0.6, duration: 900
+    });
+    exploder.getInteractionManager()?.setEnabled(false);
+    exploder.setInternalLightingVisible(false);
+    exploder.setMultiplier(2);
+    exploder.setProgress(0);
+
+    raycaster = new THREE.Raycaster();
+
+    // Variants (KHR_materials_variants)
+    const variants = gltf.userData?.variants || [];
+    if (variants.length > 1) {
+      const swatchColors = ['#34383d', '#c8a15a', '#3d5a49', '#8e3d33', '#5a5f6b'];
+      variants.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch' + (i === 0 ? ' on' : '');
+        b.style.setProperty('--c', swatchColors[i % swatchColors.length]);
+        b.title = v.name || ('Variant ' + (i + 1));
+        b.setAttribute('aria-label', '配色 ' + (v.name || i + 1));
+        b.addEventListener('click', () => setVariant(i));
+        variantSwatches.appendChild(b);
+      });
+      variantRow.classList.add('show');
+    }
+
+    // Initial view
+    state.currentDir.copy(VIEWS.hero);
+    fitBox(baseBox, VIEWS.hero, fitPadding(), true);
+
+    state.ready = true;
+    updateMetaDepth();
+    renderer.render(scene, camera);
+    loaderPct.textContent = '100%';
+    loaderLabel.textContent = 'Movement ready';
+    requestAnimationFrame(() => loaderEl.classList.add('done'));
+
+    window.__PROTO__ = {
+      THREE, scene, camera, renderer, controls, exploder, model, meshes, parts: PARTS,
+      state, baseBox, variants: gltfRef?.userData?.variants || [],
+      setProgress, selectPart, clearSelection, isolatePart: (id) => selectPart(id, { isolate: true, focus: true }),
+      exitIsolation, fitBox, setView, setMode, setMultiplier, setVariant,
+      getStats: () => ({ meshes: meshes.length, tris: meshes.reduce((n, m) => n + (m.geometry?.index ? m.geometry.index.count / 3 : (m.geometry?.attributes?.position?.count || 0) / 3), 0) })
+    };
+  },
+  (evt) => {
+    if (evt && evt.total) {
+      const pct = Math.min(99, Math.round(evt.loaded / evt.total * 100));
+      loaderPct.textContent = String(pct).padStart(2, '0') + '%';
+      loaderLabel.textContent = pct > 80 ? 'Setting the jewels' : 'Loading movement';
+    }
+  },
+  (err) => {
+    console.error('[Chronograph prototype] GLB load failed', err);
+    loaderLabel.textContent = 'Load failed — run via local HTTP server';
+    loaderPct.textContent = '!!';
+  }
+);
+
+/* ──────────────────────────────────────────────────────────────
+   5. Render loop
+   ────────────────────────────────────────────────────────────── */
+let last = performance.now();
+let frames = 0, fpsClock = last;
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  controls.update();
+  renderer.render(scene, camera);
+  frames++;
+  if (now - fpsClock > 1000) {
+    if (window.__PROTO__) window.__PROTO__.fps = Math.round(frames * 1000 / (now - fpsClock));
+    frames = 0; fpsClock = now;
+  }
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

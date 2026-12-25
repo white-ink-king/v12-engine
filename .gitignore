@@ -1,0 +1,7 @@
+# Local build & verification artifacts
+.test/
+runs/
+.src/
+node_modules/
+*.log
+*.tmp

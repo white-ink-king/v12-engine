@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "when": "2026-12-05T13:39:50.933Z",
+  "ok": true,
+  "contract": "v12",
+  "entry": "index.html",
+  "outDir": "media",
+  "lint": {
+    "warnings": [],
+    "info": [
+      "排量 6498.5 cc（bore 9.5 × stroke 7.64 × 12）"
+    ],
+    "counts": {
+      "parts": 30,
+      "systems": 9,
+      "steps": 7,
+      "states": 6,
+      "viewports": 2
+    }
+  },
+  "browser": {
+    "name": "Edge",
+    "version": "Edg/158.0.4370.45",
+    "executable": "msedge"
+  },
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "ready": true,
+      "stats": {
+        "parts": 30,
+        "meshes": 63,
+        "drawCalls": 367,
+        "triangles": 850948,
+        "vertices": 808688
+      },
+      "states": [
+        "default",
+        "explode100",
+        "step4",
+        "xray",
+        "color",
+        "hash"
+      ]
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "ready": true,
+      "stats": {
+        "parts": 30,
+        "meshes": 63,
+        "drawCalls": 361,
+        "triangles": 849844,
+        "vertices": 808688
+      },
+      "states": [],
+      "overflow": {
+        "sw": 390,
+        "cw": 390,
+        "sh": 844,
+        "ch": 844
+      }
+    }
+  ],
+  "console": {
+    "errors": [],
+    "warnings": [],
+    "deprecations": [],
+    "exceptions": [],
+    "network": [],
+    "allowed": [
+      {
+        "seq": 1,
+        "type": "warning",
+        "text": "[.WebGL-0x64ec01424c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "detail": "index.html#q=medium",
+        "phase": "desktop:load"
+      },
+      {
+        "seq": 4,
+        "type": "warning",
+        "text": "[.WebGL-0x64ec01424c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+        "detail": "index.html#q=medium",
+        "phase": "desktop:load"
+      }
+    ]
+  },
+  "failures": [],
+  "states": [
+    {
+      "id": "default",
+      "viewport": "desktop",
+      "ok": true,
+      "asserts": [
+        {
+          "expr": "!!window.__V12__",
+          "pass": true,
+          "value": true
+        },
+        {
+          "expr": "window.__V12__.stats().parts === 30",
+          "pass": true,
+          "value": true
+        },
+        {
+          "expr": "window.__V12__.PART_LIST.length === 30",
+          "pass": true,
+          "value": true
+        }
+      ],
+      "error": null,
+      "durationMs": 15604
+    },
+    {
+      "id": "explode100",
+      "viewport": "desktop",
+      "ok": true,
+      "asserts": [
+        {
+          "expr": "window.__V12__.state.explode === 1",
+          "pass": true,
+          "value": true
+        }
+      ],
+      "error": null,
+      "durationMs": 14959
+    },
+    {
+      "id": "step4",
+      "viewport": "desktop",
+      "ok": true,
+      "asserts": [
+        {
+          "expr": "window.__V12__.state.stepMode === true",
+          "pass": true,
+          "value": true
+        },
+        {
+          "expr": "document.querySelectorAll('#stepdots button').length === 7",
+          "pass": true,
+          "value": true
+        },
+        {
+          "expr": "document.querySelector('#stepCount').textContent.includes('4')",
+          "pass": true,
+          "value": true
+        }
+      ],
+      "error": null,
+      "durationMs": 16366
+    },
+    {
+      "id": "xray",
+      "viewport": "desktop",
+      "ok": true,
+      "asserts": [
+        {
+          "expr": "window.__V12__.state.xray === true",
+          "pass": true,
+          "value": true
+        }
+      ],
+      "error": null,
+      "durationMs": 20289
+    },
+    {
+      "id": "color",
+      "viewport": "desktop",
+      "ok": true,
+      "asserts": [
+        {
+          "expr": "window.__V12__.state.color === true",
+          "pass": true,
+          "value": true
+        }
+      ],
+      "error": null,
+      "durationMs": 16036
+    },
+    {
+      "id": "hash",
+      "viewport": "desktop",
+      "ok": true,
+      "asserts": [
+        {
+          "expr": "Math.abs(window.__V12__.state.explode - 0.6) < 0.02",
+          "pass": true,
+          "value": true
+        },
+        {
+          "expr": "window.__V12__.state.xray === true",
+          "pass": true,
+          "value": true
+        },
+        {
+          "expr": "window.__V12__.state.color === true",
+          "pass": true,
+          "value": true
+        }
+      ],
+      "error": null,
+      "durationMs": 20961
+    }
+  ],
+  "screenshots": [
+    "media/v12-default.png",
+    "media/v12-default.png",
+    "media/v12-explode.png",
+    "media/v12-step4.png",
+    "media/v12-xray.png",
+    "media/v12-color.png",
+    "media/v12-hash.png",
+    "media/v12-mobile.png"
+  ],
+  "durationMs": 134482
+}
