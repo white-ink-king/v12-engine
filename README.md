@@ -2,6 +2,10 @@
 
 一台完全程序化生成的 6.5 L、60° V12 自然吸气发动机（DOHC · 48 气门）的可交互拆解页。单个 `index.html`，Three.js 场景、几何、贴图、音频全部在浏览器内生成，不加载任何外部模型、贴图、HDRI 或音频采样。
 
+- **在线演示**：<https://white-ink-king.github.io/v12-engine/>
+- **开源原型**：<https://white-ink-king.github.io/v12-engine/oss-prototype/>
+- **仓库**：<https://github.com/white-ink-king/v12-engine>
+
 ![V12 整机](media/v12-default.png)
 
 ## 立即运行
